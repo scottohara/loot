@@ -4,7 +4,7 @@
 source 'https://rubygems.org', cooldown: 7
 git_source(:github) { |repo| "https://github.com/#{repo}.git" }
 
-ruby file: '.tool-versions'
+ruby file: 'mise.toml'
 
 # Web application framework
 gem 'rails', '8.1.4.1'

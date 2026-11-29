@@ -39,7 +39,7 @@ WORKDIR /build
 ENV RACK_ENV=production
 
 COPY --link \
-	.tool-versions \
+	mise.toml \
 	Gemfile* ./
 
 RUN --mount=type=cache,id=loot-bundler,target=tmp/vendor/bundle \
@@ -70,7 +70,7 @@ RUN \
 	bundle config set --local deployment true;
 
 COPY --link --chown=100 \
-	.tool-versions \
+	mise.toml \
 	config.ru \
 	Gemfile* \
 	Rakefile ./
