@@ -46,6 +46,7 @@ RUN --mount=type=cache,id=loot-bundler,target=tmp/vendor/bundle \
 	bundle config set --local without development:test && \
 	bundle config set --local deployment true && \
 	bundle config set --local clean true &&\
+	bundle config set --local prune true &&\
 	bundle config set --local path tmp/vendor/bundle && \
 	bundle install --jobs=4 && \
 	cp -a tmp/vendor ./;
