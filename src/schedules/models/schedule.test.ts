@@ -1,4 +1,5 @@
 import type {
+	PersistedScheduledTransaction,
 	ScheduledBasicTransaction,
 	ScheduledTransaction,
 } from "~/schedules/types";
@@ -72,28 +73,24 @@ describe("scheduleModel", (): void => {
 	});
 
 	describe("parse", (): void => {
-		let schedule: ScheduledTransaction;
-
-		beforeEach(
-			(): ScheduledTransaction =>
-				(schedule = scheduleModel["parse"](
-					createScheduledBasicTransaction({
-						next_due_date: lightFormat(new Date(), "yyyy-MM-dd HH:mm:ss"),
-					}),
-				)),
-		);
-
 		it("should convert the next due date from a string to a date", (): void => {
-			expect(schedule.next_due_date).to.be.a("date");
-			expect(schedule.next_due_date).to.deep.equal(startOfDay(new Date()));
+			const persistedSchedule: PersistedScheduledTransaction = {
+				...createScheduledBasicTransaction(),
+				next_due_date: lightFormat(new Date(), "yyyy-MM-dd HH:mm:ss"),
+			};
+
+			expect(scheduleModel["parse"](persistedSchedule)).to.deep.equal({
+				...persistedSchedule,
+				next_due_date: startOfDay(new Date()),
+			});
 		});
 	});
 
 	describe("stringify", (): void => {
-		let schedule: ScheduledTransaction;
+		let schedule: PersistedScheduledTransaction;
 
 		beforeEach(
-			(): ScheduledTransaction =>
+			(): PersistedScheduledTransaction =>
 				(schedule = scheduleModel["stringify"](
 					createScheduledBasicTransaction({
 						next_due_date: startOfDay(new Date()),

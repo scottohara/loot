@@ -1,6 +1,8 @@
 import type {
 	CategorisableTransaction,
 	PayeeCashTransaction,
+	PersistedTransaction,
+	PersistedTransactionBatch,
 	SecurityTransaction,
 	SplitTransaction,
 	SplitTransactionChild,
@@ -21,9 +23,7 @@ import type SecurityModel from "~/securities/models/security";
 import angular from "angular";
 
 export default class TransactionModel {
-	private lastUsedTransactionDate: Date | string | undefined = startOfDay(
-		new Date(),
-	);
+	private lastUsedTransactionDate: Date | undefined = startOfDay(new Date());
 
 	private readonly SHOW_ALL_DETAILS_LOCAL_STORAGE_KEY =
 		"lootShowAllTransactionDetails";
@@ -38,7 +38,7 @@ export default class TransactionModel {
 	) {}
 
 	// Returns the last used transaction date
-	public get lastTransactionDate(): Date | string | undefined {
+	public get lastTransactionDate(): Date | undefined {
 		return this.lastUsedTransactionDate;
 	}
 
@@ -69,14 +69,11 @@ export default class TransactionModel {
 			})
 			.then(
 				(
-					response: angular.IHttpResponse<TransactionBatch>,
-				): TransactionBatch => {
-					response.data.transactions = response.data.transactions.map(
-						this.parse.bind(this),
-					);
-
-					return response.data;
-				},
+					response: angular.IHttpResponse<PersistedTransactionBatch>,
+				): TransactionBatch => ({
+					...response.data,
+					transactions: response.data.transactions.map(this.parse.bind(this)),
+				}),
 			);
 	}
 
@@ -96,14 +93,11 @@ export default class TransactionModel {
 			})
 			.then(
 				(
-					response: angular.IHttpResponse<TransactionBatch>,
-				): TransactionBatch => {
-					response.data.transactions = response.data.transactions.map(
-						this.parse.bind(this),
-					);
-
-					return response.data;
-				},
+					response: angular.IHttpResponse<PersistedTransactionBatch>,
+				): TransactionBatch => ({
+					...response.data,
+					transactions: response.data.transactions.map(this.parse.bind(this)),
+				}),
 			);
 	}
 
@@ -124,8 +118,9 @@ export default class TransactionModel {
 	public find(id: number): angular.IPromise<Transaction> {
 		return this.$http
 			.get(this.path(id))
-			.then((response: angular.IHttpResponse<Transaction>): Transaction =>
-				this.parse(response.data),
+			.then(
+				(response: angular.IHttpResponse<PersistedTransaction>): Transaction =>
+					this.parse(response.data),
 			);
 	}
 
@@ -138,11 +133,13 @@ export default class TransactionModel {
 			method: null === transaction.id ? "POST" : "PATCH",
 			url: this.path(transaction.id ?? undefined),
 			data: this.stringify(transaction),
-		}).then((response: angular.IHttpResponse<Transaction>): Transaction => {
-			this.lastUsedTransactionDate = transaction.transaction_date;
+		}).then(
+			(response: angular.IHttpResponse<PersistedTransaction>): Transaction => {
+				this.lastUsedTransactionDate = transaction.transaction_date;
 
-			return this.parse(response.data);
-		});
+				return this.parse(response.data);
+			},
+		);
 	}
 
 	// Deletes a transaction
@@ -198,25 +195,27 @@ export default class TransactionModel {
 	}
 
 	// Performs post-processing after parsing from JSON
-	private parse(transaction: Transaction): Transaction {
+	private parse(transaction: PersistedTransaction): Transaction {
 		// Convert the transaction date from a string ("yyyy-MM-dd") to a native JS date
-		if (undefined !== transaction.transaction_date) {
-			transaction.transaction_date = startOfDay(
-				parseISO(transaction.transaction_date as string),
-			);
-		}
-
-		return transaction;
+		return {
+			...transaction,
+			transaction_date:
+				undefined === transaction.transaction_date
+					? undefined
+					: startOfDay(parseISO(transaction.transaction_date)),
+		};
 	}
 
 	// Performs pre-processing before stringifying from JSON
-	private stringify(transaction: Transaction): Transaction {
+	private stringify(transaction: Transaction): PersistedTransaction {
 		// To avoid timezone issue, convert the native JS date back to a string ("yyyy-MM-dd") before saving
-		const transactionCopy: Transaction = angular.copy(transaction);
+		const transactionCopy = angular.copy(
+			transaction,
+		) as unknown as PersistedTransaction;
 
-		if (undefined !== transactionCopy.transaction_date) {
+		if (undefined !== transaction.transaction_date) {
 			transactionCopy.transaction_date = lightFormat(
-				transactionCopy.transaction_date,
+				transaction.transaction_date,
 				"yyyy-MM-dd",
 			);
 		}

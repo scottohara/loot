@@ -20,6 +20,20 @@ export default defineConfig(
 			"@typescript-eslint/no-unsafe-call": "off",
 			// Disabled due to too many any types in 3rd party dependencies
 			"@typescript-eslint/no-unsafe-member-access": "off",
+			// Relaxed to allow standalone mapped types (e.g. WithStringProperties), which can't be expressed as interfaces
+			"@typescript-eslint/no-type-alias": [
+				"error",
+				{
+					allowAliases: "in-unions-and-intersections",
+					allowCallbacks: "always",
+					allowConditionalTypes: "always",
+					allowConstructors: "always",
+					allowLiterals: "in-unions-and-intersections",
+					allowMappedTypes: "always",
+					allowTupleTypes: "in-unions-and-intersections",
+					allowGenerics: "always",
+				},
+			],
 		},
 	},
 	{

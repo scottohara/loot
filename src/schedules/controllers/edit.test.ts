@@ -1389,8 +1389,7 @@ describe("ScheduleEditController", (): void => {
 				addFn: (date: Date, amount: number) => Date;
 			}): void => {
 				it(`should add ${scenario.amount} ${scenario.period} to the next due date when the frequency is ${scenario.frequency}`, (): void => {
-					const nextDueDate: Date = scheduleEditController.schedule
-						.next_due_date as Date;
+					const nextDueDate = scheduleEditController.schedule.next_due_date;
 
 					scheduleEditController.schedule.frequency = scenario.frequency;
 					scheduleEditController["calculateNextDue"]();

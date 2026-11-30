@@ -11,6 +11,10 @@ export interface Entity {
 
 export type NewOrExistingEntity = Entity | string | undefined;
 
+export type WithStringProperties<T, K extends keyof T> = {
+	[P in keyof T]: P extends K ? string : T[P];
+};
+
 export type EntityModel =
 	AccountModel | CategoryModel | PayeeModel | SecurityModel;
 

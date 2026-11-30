@@ -180,7 +180,7 @@ export default class TransactionIndexController {
 			if (
 				undefined !== (this.transactions[fromIndex] as Transaction | undefined)
 			) {
-				getFromDate = this.transactions[fromIndex].transaction_date as Date;
+				getFromDate = this.transactions[fromIndex].transaction_date;
 			}
 		}
 

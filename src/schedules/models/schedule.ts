@@ -4,10 +4,13 @@ import type {
 	SecurityTransaction,
 	SubcategorisableTransaction,
 } from "~/transactions/types";
+import type {
+	PersistedScheduledTransaction,
+	ScheduledTransaction,
+} from "~/schedules/types";
 import { lightFormat, parseISO, startOfDay } from "date-fns";
 import type CategoryModel from "~/categories/models/category";
 import type PayeeModel from "~/payees/models/payee";
-import type { ScheduledTransaction } from "~/schedules/types";
 import type SecurityModel from "~/securities/models/security";
 import angular from "angular";
 
@@ -30,7 +33,7 @@ export default class ScheduleModel {
 			.get(this.path())
 			.then(
 				(
-					response: angular.IHttpResponse<ScheduledTransaction[]>,
+					response: angular.IHttpResponse<PersistedScheduledTransaction[]>,
 				): ScheduledTransaction[] => response.data.map(this.parse.bind(this)),
 			);
 	}
@@ -61,7 +64,7 @@ export default class ScheduleModel {
 			data: this.stringify(schedule),
 		}).then(
 			(
-				response: angular.IHttpResponse<ScheduledTransaction>,
+				response: angular.IHttpResponse<PersistedScheduledTransaction>,
 			): ScheduledTransaction => this.parse(response.data),
 		);
 	}
@@ -72,22 +75,25 @@ export default class ScheduleModel {
 	}
 
 	// Performs post-processing after parsing from JSON
-	private parse(schedule: ScheduledTransaction): ScheduledTransaction {
+	private parse(schedule: PersistedScheduledTransaction): ScheduledTransaction {
 		// Convert the next due date from a string ("yyyy-MM-dd") to a native JS date
-		schedule.next_due_date = startOfDay(
-			parseISO(schedule.next_due_date as string),
-		);
-
-		return schedule;
+		return {
+			...schedule,
+			next_due_date: startOfDay(parseISO(schedule.next_due_date)),
+		};
 	}
 
 	// Performs pre-processing before stringifying from JSON
-	private stringify(schedule: ScheduledTransaction): ScheduledTransaction {
+	private stringify(
+		schedule: ScheduledTransaction,
+	): PersistedScheduledTransaction {
 		// To avoid timezone issue, convert the native JS date back to a string ("yyyy-MM-dd") before saving
-		const scheduleCopy: ScheduledTransaction = angular.copy(schedule);
+		const scheduleCopy = angular.copy(
+			schedule,
+		) as unknown as PersistedScheduledTransaction;
 
 		scheduleCopy.next_due_date = lightFormat(
-			scheduleCopy.next_due_date,
+			schedule.next_due_date,
 			"yyyy-MM-dd",
 		);
 

@@ -6,12 +6,13 @@ import type {
 	Transaction,
 	TransferTransaction,
 } from "~/transactions/types";
+import type { WithStringProperties } from "~/loot/types";
 
 export type ScheduleFrequency =
 	"Bimonthly" | "Fortnightly" | "Monthly" | "Quarterly" | "Weekly" | "Yearly";
 
 export interface Schedule {
-	next_due_date: Date | string;
+	next_due_date: Date;
 	frequency: ScheduleFrequency;
 	estimate: boolean;
 	auto_enter: boolean;
@@ -27,3 +28,8 @@ export type ScheduledSecurityHoldingTransaction = Schedule &
 export type ScheduledSecurityInvestmentTransaction = Schedule &
 	SecurityInvestmentTransaction;
 export type ScheduledSplitTransaction = Schedule & SplitTransaction;
+
+export type PersistedScheduledTransaction = WithStringProperties<
+	ScheduledTransaction,
+	"next_due_date"
+>;

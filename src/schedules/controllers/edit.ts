@@ -844,10 +844,7 @@ export default class ScheduleEditController {
 			// No default
 		}
 
-		this.schedule.next_due_date = addFn(
-			this.schedule.next_due_date as Date,
-			amount,
-		);
+		this.schedule.next_due_date = addFn(this.schedule.next_due_date, amount);
 
 		if (this.schedule.overdue_count > 0) {
 			this.schedule.overdue_count--;

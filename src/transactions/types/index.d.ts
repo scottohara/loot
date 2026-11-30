@@ -2,6 +2,7 @@ import type { Category, PsuedoCategory } from "~/categories/types";
 import type { Account } from "~/accounts/types";
 import type { Payee } from "~/payees/types";
 import type { Security } from "~/securities/types";
+import type { WithStringProperties } from "~/loot/types";
 
 export type TransactionFetchDirection = "next" | "prev";
 export type TransactionStatus =
@@ -31,7 +32,7 @@ export type TransactionType =
 
 // All transaction headers derive from this base header
 export interface TransactionHeader {
-	transaction_date?: Date | string;
+	transaction_date?: Date;
 }
 
 // A transaction header that has a payee
@@ -220,11 +221,18 @@ export type Transaction =
 	| SplitTransaction
 	| TransferTransaction;
 
-export interface TransactionBatch {
-	transactions: Transaction[];
+export type PersistedTransaction = WithStringProperties<
+	Transaction,
+	"transaction_date"
+>;
+
+export interface TransactionBatch<T = Transaction> {
+	transactions: T[];
 	openingBalance: number;
 	atEnd: boolean;
 }
+
+export type PersistedTransactionBatch = TransactionBatch<PersistedTransaction>;
 
 export interface TransactionStatusScope extends angular.IScope {
 	transactionStatus: {

@@ -1,4 +1,5 @@
 import type {
+	PersistedTransaction,
 	SecurityTransaction,
 	SplitTransaction,
 	SplitTransactionChild,
@@ -104,24 +105,26 @@ describe("transactionModel", (): void => {
 
 	describe("parse", (): void => {
 		it("should convert the transaction date from a string to a date", (): void => {
-			const transaction = transactionModel["parse"](
-				createBasicTransaction({
-					transaction_date: lightFormat(new Date(), "yyyy-MM-dd HH:mm:ss"),
-				}),
-			);
+			const persistedTransaction: PersistedTransaction = {
+				...createBasicTransaction(),
+				transaction_date: lightFormat(new Date(), "yyyy-MM-dd HH:mm:ss"),
+			};
 
-			expect(transaction.transaction_date).to.be.a("date");
-			expect(transaction.transaction_date).to.deep.equal(
-				startOfDay(new Date()),
-			);
+			expect(transactionModel["parse"](persistedTransaction)).to.deep.equal({
+				...persistedTransaction,
+				transaction_date: startOfDay(new Date()),
+			});
 		});
 
 		it("should do nothing if the transaction date is undefined", (): void => {
-			const transaction = transactionModel["parse"](
-				createBasicTransaction({ transaction_date: undefined }),
-			);
+			const persistedTransaction: PersistedTransaction = {
+				...createBasicTransaction(),
+				transaction_date: undefined,
+			};
 
-			expect(transaction.transaction_date).to.be.undefined;
+			expect(transactionModel["parse"](persistedTransaction)).to.deep.equal(
+				persistedTransaction,
+			);
 		});
 	});
 
