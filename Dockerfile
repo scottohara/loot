@@ -60,7 +60,7 @@ RUN apk add --no-cache \
 	tzdata; \
 	adduser --system --uid 100 loot
 
-USER loot
+USER 100
 WORKDIR /loot
 ENV RACK_ENV=production
 ENV RAILS_ENV=production
